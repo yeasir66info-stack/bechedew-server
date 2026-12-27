@@ -113,3 +113,17 @@ export const login = async (req, res, next) => {
     return next(error);
   }
 };
+
+export const getMe = async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+      role: req.user.role,
+      avatarUrl: req.user.avatarUrl,
+      phone: req.user.phone,
+    },
+  });
+};
