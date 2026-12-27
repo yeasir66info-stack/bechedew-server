@@ -1,0 +1,24 @@
+import express from "express";
+import cors from "cors";
+import healthRoutes from "./module/health/health.routes.js";
+import authRoutes from "./module/auth/auth.routes.js";
+import { notFound } from "./middleware/notFound.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+
+const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: "10mb" }));
+
+app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
