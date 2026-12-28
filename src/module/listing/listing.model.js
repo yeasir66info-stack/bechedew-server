@@ -33,7 +33,7 @@ const listingSchema = new mongoose.Schema(
     },
     condition: {
       type: String,
-      enum: ["new", "like-new", "used", "refurbished"],
+      enum: ["new", "like-new", "used", "refurbished", "fair"],
       default: "used",
     },
     location: {
@@ -47,8 +47,8 @@ const listingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["active", "reserved", "sold", "archived"],
-      default: "active",
+      enum: ["pending", "active", "reserved", "sold", "archived"],
+      default: "pending",
     },
     sellerId: {
       type: mongoose.Schema.Types.ObjectId,

@@ -23,6 +23,26 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "buyer", "seller", "admin"],
       default: "buyer",
     },
+    sellerStatus: {
+      type: String,
+      enum: ["none", "pending", "approved", "rejected"],
+      default: "none",
+    },
+    shopName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    pickupArea: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    planToSell: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     avatarUrl: {
       type: String,
       default: "",
@@ -42,4 +62,5 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-export const User = mongoose.model("User", userSchema);
+export const User =
+  mongoose.models.User || mongoose.model("User", userSchema);
