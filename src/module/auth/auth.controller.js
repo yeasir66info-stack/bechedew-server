@@ -15,9 +15,21 @@ const signToken = (user) => {
   );
 };
 
+const formatUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  sellerStatus: user.sellerStatus || (user.role === "seller" ? "pending" : "none"),
+  shopName: user.shopName || "",
+  avatarUrl: user.avatarUrl,
+  phone: user.phone,
+});
+
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, phone } = req.body;
+    const { name, email, password, role, requestSeller, shopName, phone } =
+      req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -37,13 +49,16 @@ export const register = async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);
-    const allowedRole = role === "seller" ? "seller" : "buyer";
+    const wantsSeller = role === "seller" || Boolean(requestSeller);
+    const allowedRole = wantsSeller ? "seller" : "user";
 
     const user = await User.create({
       name: String(name).trim(),
       email: normalizedEmail,
       passwordHash,
       role: allowedRole,
+      sellerStatus: wantsSeller ? "pending" : "none",
+      shopName: wantsSeller && shopName ? String(shopName).trim() : "",
       phone: phone ? String(phone).trim() : "",
     });
 
@@ -52,14 +67,7 @@ export const register = async (req, res, next) => {
     return res.status(201).json({
       success: true,
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatarUrl: user.avatarUrl,
-        phone: user.phone,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     return next(error);
@@ -100,14 +108,7 @@ export const login = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatarUrl: user.avatarUrl,
-        phone: user.phone,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     return next(error);
@@ -117,13 +118,6 @@ export const login = async (req, res, next) => {
 export const getMe = async (req, res) => {
   return res.status(200).json({
     success: true,
-    user: {
-      id: req.user._id,
-      name: req.user.name,
-      email: req.user.email,
-      role: req.user.role,
-      avatarUrl: req.user.avatarUrl,
-      phone: req.user.phone,
-    },
+    user: formatUser(req.user),
   });
 };

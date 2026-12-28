@@ -20,7 +20,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["buyer", "seller", "admin"],
+      enum: ["user", "buyer", "seller", "admin"],
       default: "buyer",
     },
     avatarUrl: {
